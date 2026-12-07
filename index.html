@@ -131,9 +131,17 @@ button.pilula:hover{border-color:var(--a);color:var(--texto)}
 .bloco video{width:100%;height:100%;object-fit:cover;display:block}
 .bloco::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   box-shadow:inset 0 0 0 1px var(--linha),inset 0 0 0 calc(var(--nivel) * 4px) rgba(46,242,196,calc(var(--nivel) * 1.2));transition:box-shadow .08s}
-#grade{position:absolute;inset:0;display:grid;gap:12px;grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr)}
-#grade[data-n="2"],#grade[data-n="3"]{grid-template-columns:1fr 1fr}
-#grade[data-n="3"] .remoto:first-child{grid-column:1/-1}
+/* tela dividida estilo podcast: todo mundo (inclusive você) em partes iguais */
+#grade{position:absolute;inset:0;display:grid;gap:8px;grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr)}
+#grade[data-n="2"]{grid-template-columns:1fr 1fr}
+#grade[data-n="3"]{grid-template-columns:1fr 1fr 1fr}
+#grade[data-n="4"]{grid-template-columns:1fr 1fr}
+#grade .bloco{border-radius:18px}
+#grade .anfitriao{order:-1}
+#blocoLocal.na-grade{position:relative;width:auto;aspect-ratio:auto;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;
+  cursor:default;box-shadow:none;z-index:auto;animation:entraBloco .45s ease-out}
+#blocoLocal .avatar{display:none}
+#blocoLocal.cam-desligada .avatar{display:grid}
 .bloco.remoto{position:relative;animation:entraBloco .45s ease-out}
 @keyframes entraBloco{from{opacity:0;transform:scale(.96)}}
 .remoto video{opacity:0;transition:opacity .5s}
@@ -168,7 +176,7 @@ button.pilula:hover{border-color:var(--a);color:var(--texto)}
 #blocoLocal.compartilhando video{transform:none;object-fit:contain;background:#000}
 #blocoLocal.cam-desligada video{opacity:0}
 
-.nome{position:absolute;left:12px;bottom:12px;z-index:2;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;padding:6px 10px;border-radius:999px;background:rgba(7,11,20,.6);backdrop-filter:blur(10px);border:1px solid var(--linha)}
+.nome{position:absolute;left:12px;bottom:12px;z-index:2;display:flex;white-space:nowrap;max-width:calc(100% - 24px);align-items:center;gap:7px;font-size:12px;font-weight:600;padding:6px 10px;border-radius:999px;background:rgba(7,11,20,.6);backdrop-filter:blur(10px);border:1px solid var(--linha)}
 .nome .mic-x{display:none;width:14px;height:14px;color:var(--perigo)}
 .mic-desligado .nome .mic-x{display:block}
 .remoto .nome{left:16px;bottom:16px;font-size:13px;padding:7px 12px}
@@ -276,8 +284,7 @@ button.pilula:hover{border-color:var(--a);color:var(--texto)}
   body{overflow:auto}
   #sala{grid-template-columns:1fr;padding:10px;gap:10px}
   #sala.sem-painel{gap:10px}
-  #grade{gap:8px}
-  #grade[data-n="2"]{grid-template-columns:1fr}
+  #grade{gap:6px}
   .lateral{position:fixed;left:10px;right:10px;top:74px;bottom:96px;width:auto;z-index:20;background:var(--panel-forte)}
   #sala.sem-painel .lateral{display:none}
   .conteudo{width:auto}
@@ -294,6 +301,33 @@ button.pilula:hover{border-color:var(--a);color:var(--texto)}
   .dock small{display:none}
   #blocoLocal{width:clamp(110px,34%,300px);right:10px;bottom:10px}
   .codigo-grande span{width:40px;height:52px;font-size:22px}
+}
+/* celular em pé: as pessoas ficam uma embaixo da outra */
+@media (max-width:980px) and (orientation:portrait){
+  #grade[data-n="2"],#grade[data-n="3"]{grid-template-columns:1fr}
+}
+/* celular deitado: vídeo ocupando a tela toda, topo fino e botões flutuando por cima */
+@media (orientation:landscape) and (max-height:520px){
+  #sala,#sala.sem-painel{padding:6px;gap:6px;grid-template-rows:auto 1fr}
+  .topo{padding:4px 8px;border-radius:14px;gap:6px}
+  .topo .pilula{height:28px;padding:0 9px;font-size:12px}
+  .topo .logo{display:block;width:22px;height:22px;border-radius:7px}
+  .topo .logo::after{inset:5px}.topo .logo::before{inset:8px}
+  .dock{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:15;background:rgba(15,23,38,.6);padding:5px 8px;gap:4px}
+  .dock small,.dock .sep{display:none}
+  .dock .redondo{width:36px;height:36px}
+  .dock .redondo svg{width:17px;height:17px}
+  #btnSair{width:44px}
+  .lateral{top:48px;bottom:56px;left:auto;right:6px;width:min(360px,48vw)}
+  .bloco .nome,.remoto .nome{top:8px;bottom:auto;left:8px;font-size:11px;padding:5px 9px}
+  #grade{gap:6px}
+  #grade .bloco{border-radius:12px}
+  #blocoLocal:not(.na-grade){width:clamp(120px,24%,220px);right:8px;bottom:56px}
+  #painelFundo{bottom:56px;max-height:calc(100vh - 70px);overflow:auto;padding:12px}
+  .pf-grade{grid-template-columns:repeat(4,1fr)}
+  .espera .radar{width:70px;height:70px;margin-bottom:10px}.espera .radar b{inset:26px}
+  .espera h2{font-size:17px}.codigo-grande{margin:10px 0}
+  .codigo-grande span{width:34px;height:42px;font-size:18px}
 }
 @media (max-width:520px){
   #pontoEstado+span{display:none}
@@ -379,6 +413,7 @@ button.pilula:hover{border-color:var(--a);color:var(--texto)}
     </div>
     <div class="bloco" id="blocoLocal">
       <video id="videoLocal" autoplay muted playsinline></video>
+      <div class="avatar"><span id="inicialLocal">?</span></div>
       <div class="nome"><svg class="mic-x" data-ico="micx"></svg><span>Você</span></div>
     </div>
     <div id="reacoes"></div>
@@ -629,7 +664,9 @@ function conectarCom(id){
 /* participantes */
 function par(id,nome){
   let p=st.pares.get(id);
-  if(!p){p={id,nome:'Convidado',call:null,conn:null,stream:null,gravando:false,el:criarBloco()};st.pares.set(id,p);atualizarGrade()}
+  if(!p){p={id,nome:'Convidado',call:null,conn:null,stream:null,gravando:false,el:criarBloco()};
+    if(id===PREFIXO+st.codigo)p.el.classList.add('anfitriao');
+    st.pares.set(id,p);atualizarGrade()}
   if(nome){p.nome=nome;nomearBloco(p)}
   return p;
 }
@@ -640,7 +677,14 @@ function criarBloco(){
 }
 function nomearBloco(p){p.el.querySelector('.n').textContent=p.nome;p.el.querySelector('.avatar span').textContent=inicial(p.nome)}
 function atualizarGrade(){
-  const n=st.pares.size;$('#grade').dataset.n=n;$('#palco').classList.toggle('com-gente',n>0);
+  const n=st.pares.size,local=$('#blocoLocal');
+  /* com gente na sala, o seu vídeo entra na tela dividida; sozinho, ele flutua no canto */
+  if(n>0&&local.parentNode!==$('#grade')){local.classList.add('na-grade');$('#grade').appendChild(local)}
+  if(!n&&local.parentNode===$('#grade')){local.classList.remove('na-grade');$('#palco').insertBefore(local,$('#reacoes'))}
+  local.classList.toggle('anfitriao',st.anfitriao);
+  $('#inicialLocal').textContent=inicial(st.nome);
+  local.querySelector('.nome span:last-child').textContent=st.nome?`${st.nome} (você)`:'Você';
+  $('#grade').dataset.n=n?n+1:0;$('#palco').classList.toggle('com-gente',n>0);
   if(n>0){estado('vivo',n===1?'No ar':`No ar · ${n+1} pessoas`);iniciarRelogio()}
 }
 function removerPar(id,avisarSaida){
@@ -788,7 +832,7 @@ $('#nome').addEventListener('keydown',e=>{if(e.key==='Enter')($('#codigo').value
 
 /* bloco local arrastável */
 (function(){const b=$('#blocoLocal'),palco=$('#palco');let ini=null;
-  b.addEventListener('pointerdown',e=>{const r=b.getBoundingClientRect(),p=palco.getBoundingClientRect();ini={x:e.clientX,y:e.clientY,l:r.left-p.left,t:r.top-p.top};b.setPointerCapture(e.pointerId)});
+  b.addEventListener('pointerdown',e=>{if(b.classList.contains('na-grade'))return;const r=b.getBoundingClientRect(),p=palco.getBoundingClientRect();ini={x:e.clientX,y:e.clientY,l:r.left-p.left,t:r.top-p.top};b.setPointerCapture(e.pointerId)});
   b.addEventListener('pointermove',e=>{if(!ini)return;const p=palco.getBoundingClientRect();
     const l=Math.max(8,Math.min(p.width-b.offsetWidth-8,ini.l+e.clientX-ini.x)),t=Math.max(8,Math.min(p.height-b.offsetHeight-8,ini.t+e.clientY-ini.y));
     Object.assign(b.style,{left:l+'px',top:t+'px',right:'auto',bottom:'auto'})});
@@ -993,26 +1037,27 @@ function iniciarGravacao(){
   if(!window.MediaRecorder)return avisar('Este navegador não consegue gravar.','erro');
   const c=document.createElement('canvas');c.width=1280;c.height=720;const g=c.getContext('2d');
   const vl=$('#videoLocal');
-  const CELULAS={0:[[0,0,1280,720]],1:[[0,0,1280,720]],2:[[0,0,634,720],[646,0,634,720]],3:[[0,0,1280,354],[0,366,634,354],[646,366,634,354]]};
+  /* mesma tela dividida do site: 1 = tela toda, 2 = metades, 3 = três colunas, 4 = 2x2 */
+  function celulas(n){const m=8,cols=n<=3?n:2,rows=n<=3?1:2,w=(1280-m*(cols+1))/cols,h=(720-m*(rows+1))/rows,r=[];
+    for(let i=0;i<n;i++)r.push([m+(i%cols)*(w+m),m+Math.floor(i/cols)*(h+m),w,h]);return r}
+  function conter(g,v,x,y,w,h){const e=Math.min(w/v.videoWidth,h/v.videoHeight),vw=v.videoWidth*e,vh=v.videoHeight*e;g.drawImage(v,x+(w-vw)/2,y+(h-vh)/2,vw,vh)}
   st.desenho=setInterval(()=>{
     g.fillStyle='#070B14';g.fillRect(0,0,1280,720);
-    const lista=[...st.pares.values()];
-    if(!lista.length){const r=g.createRadialGradient(640,360,0,640,360,600);r.addColorStop(0,'rgba(46,242,196,.18)');r.addColorStop(1,'transparent');g.fillStyle=r;g.fillRect(0,0,1280,720);
-      g.fillStyle='#E6F1FF';g.font='600 34px Segoe UI, sans-serif';g.textAlign='center';g.fillText('Aguardando convidados',640,370)}
+    const lista=[{nome:st.nome,v:vl,ok:vl.videoWidth&&(st.cam||st.tela),espelho:!st.tela&&!st.sintetico,tela:!!st.tela,anfitriao:st.anfitriao}];
+    st.pares.forEach(p=>{const v=p.el.querySelector('video');lista.push({nome:p.nome,v,ok:p.stream&&v.videoWidth&&!p.el.classList.contains('cam-desligada'),anfitriao:p.el.classList.contains('anfitriao')})});
+    lista.sort((a,b)=>b.anfitriao-a.anfitriao);
+    const cel=celulas(lista.length);
     lista.forEach((p,i)=>{
-      const [x,y,w,h]=CELULAS[lista.length][i],v=p.el.querySelector('video');
-      g.save();g.beginPath();g.roundRect(x,y,w,h,lista.length>1?18:0);g.clip();g.fillStyle='#0a101c';g.fillRect(x,y,w,h);
-      if(p.stream&&v.videoWidth&&!p.el.classList.contains('cam-desligada'))cobrir(g,v,x,y,w,h);
+      const [x,y,w,h]=cel[i];
+      g.save();g.beginPath();g.roundRect(x,y,w,h,14);g.clip();g.fillStyle='#0a101c';g.fillRect(x,y,w,h);
+      if(p.ok){p.tela?conter(g,p.v,x,y,w,h):cobrir(g,p.v,x,y,w,h,p.espelho)}
       else{g.fillStyle='rgba(46,242,196,.18)';g.beginPath();g.arc(x+w/2,y+h/2,Math.min(w,h)*.16,0,7);g.fill();
         g.fillStyle='#E6F1FF';g.font=`700 ${Math.round(Math.min(w,h)*.14)}px Segoe UI, sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(inicial(p.nome),x+w/2,y+h/2+2);g.textBaseline='alphabetic'}
       g.font='600 15px Segoe UI, sans-serif';const tw=g.measureText(p.nome).width;
-      g.fillStyle='rgba(7,11,20,.65)';g.beginPath();g.roundRect(x+16,y+h-48,tw+28,32,16);g.fill();
-      g.fillStyle='#E6F1FF';g.textAlign='left';g.fillText(p.nome,x+30,y+h-27);
+      g.fillStyle='rgba(7,11,20,.65)';g.beginPath();g.roundRect(x+14,y+h-46,tw+28,32,16);g.fill();
+      g.fillStyle='#E6F1FF';g.textAlign='left';g.fillText(p.nome,x+28,y+h-25);
       g.restore();
     });
-    if(vl.videoWidth&&(st.cam||st.tela)){const w=336,h=st.tela?189:210,x=1280-w-28,y=720-h-28;
-      g.save();g.beginPath();g.roundRect(x,y,w,h,18);g.clip();g.fillStyle='#000';g.fillRect(x,y,w,h);cobrir(g,vl,x,y,w,h,!st.tela&&!st.sintetico);g.restore();
-      g.strokeStyle='rgba(46,242,196,.7)';g.lineWidth=2;g.beginPath();g.roundRect(x,y,w,h,18);g.stroke()}
     g.font='600 16px Segoe UI, sans-serif';const selo=`NA LINHA COM EDI · NO AR · ${tempoAtual()}`;g.fillStyle='rgba(7,11,20,.6)';g.beginPath();g.roundRect(24,24,g.measureText(selo).width+60,40,20);g.fill();
     g.fillStyle='#FF4D6D';g.beginPath();g.arc(46,44,6,0,7);g.fill();
     g.fillStyle='#E6F1FF';g.font='600 16px Segoe UI, sans-serif';g.textAlign='left';g.fillText(selo,62,50);
@@ -1107,7 +1152,14 @@ $('#btnBaixarNotas').onclick=()=>{
 
 /* ================= INÍCIO ================= */
 $('#nome').value=localStorage.getItem('nalinha.nome')||'';
-if(/^#[A-Z0-9]{6}$/i.test(location.hash))$('#codigo').value=location.hash.slice(1).toUpperCase();
+function lerConvite(){
+  if(!/^#[A-Z0-9]{6}$/i.test(location.hash)||!$('#sala').classList.contains('oculto'))return;
+  $('#codigo').value=location.hash.slice(1).toUpperCase();
+  $('#btnEntrar').className='btn primario';$('#btnCriar').className='btn fantasma';
+}
+lerConvite();
+/* quem já está com o site aberto e clica num convite novo recebe o código novo */
+window.addEventListener('hashchange',lerConvite);
 iniciarMidia().then(()=>{const f=localStorage.getItem('nalinha.fundo');if(f&&f!=='nenhum'&&!st.sintetico)aplicarFundo(f)});
 window.addEventListener('beforeunload',()=>enviar({t:st.anfitriao?'fim':'tchau'}));
 </script>
