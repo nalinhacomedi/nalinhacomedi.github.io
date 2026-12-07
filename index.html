@@ -131,19 +131,24 @@ button.pilula:hover{border-color:var(--a);color:var(--texto)}
 .bloco video{width:100%;height:100%;object-fit:cover;display:block}
 .bloco::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   box-shadow:inset 0 0 0 1px var(--linha),inset 0 0 0 calc(var(--nivel) * 4px) rgba(46,242,196,calc(var(--nivel) * 1.2));transition:box-shadow .08s}
-#blocoRemoto{inset:0}
-#blocoRemoto video{opacity:0;transition:opacity .5s}
-#blocoRemoto.conectado video{opacity:1}
-#blocoRemoto.conectado .espera{opacity:0;pointer-events:none}
-#blocoRemoto.cam-desligada video{opacity:0}
+#grade{position:absolute;inset:0;display:grid;gap:12px;grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr)}
+#grade[data-n="2"],#grade[data-n="3"]{grid-template-columns:1fr 1fr}
+#grade[data-n="3"] .remoto:first-child{grid-column:1/-1}
+.bloco.remoto{position:relative;animation:entraBloco .45s ease-out}
+@keyframes entraBloco{from{opacity:0;transform:scale(.96)}}
+.remoto video{opacity:0;transition:opacity .5s}
+.remoto.conectado video{opacity:1}
+.remoto.cam-desligada video{opacity:0}
 .avatar{position:absolute;inset:0;display:none;place-items:center}
-#blocoRemoto.conectado.cam-desligada .avatar{display:grid}
-.avatar span{width:140px;height:140px;border-radius:50%;display:grid;place-items:center;font-size:56px;font-weight:700;
+.remoto.cam-desligada .avatar,.remoto:not(.conectado) .avatar{display:grid}
+.remoto:not(.conectado) .avatar span{opacity:.5;animation:pulsa 1.6s infinite}
+.avatar span{width:clamp(64px,22%,140px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:clamp(26px,4vw,56px);font-weight:700;
   background:radial-gradient(circle at 30% 30%,rgba(46,242,196,.35),rgba(139,92,246,.35));border:1px solid var(--linha-forte);
   box-shadow:0 0 calc(30px + var(--nivel) * 80px) rgba(46,242,196,calc(.15 + var(--nivel)))}
 
-.espera{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;transition:opacity .5s;
-  background:radial-gradient(ellipse at center,rgba(15,23,38,.2),rgba(7,11,20,.85))}
+.espera{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;transition:opacity .5s;z-index:1;border-radius:26px;
+  background:radial-gradient(ellipse at center,rgba(15,23,38,.3),rgba(7,11,20,.9)),#0a101c;box-shadow:inset 0 0 0 1px var(--linha)}
+.palco.com-gente .espera{opacity:0;pointer-events:none}
 .espera .radar{width:120px;height:120px;margin:0 auto 26px;position:relative}
 .espera .radar i{position:absolute;inset:0;border-radius:50%;border:1px solid var(--a);opacity:0;animation:radar 3s infinite}
 .espera .radar i:nth-child(2){animation-delay:1s}.espera .radar i:nth-child(3){animation-delay:2s}
@@ -166,8 +171,7 @@ button.pilula:hover{border-color:var(--a);color:var(--texto)}
 .nome{position:absolute;left:12px;bottom:12px;z-index:2;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;padding:6px 10px;border-radius:999px;background:rgba(7,11,20,.6);backdrop-filter:blur(10px);border:1px solid var(--linha)}
 .nome .mic-x{display:none;width:14px;height:14px;color:var(--perigo)}
 .mic-desligado .nome .mic-x{display:block}
-#blocoRemoto .nome{left:20px;bottom:20px;font-size:14px;padding:8px 14px}
-#blocoRemoto:not(.conectado) .nome{display:none}
+.remoto .nome{left:16px;bottom:16px;font-size:13px;padding:7px 12px}
 
 #reacoes{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:hidden}
 #reacoes span{position:absolute;bottom:20px;font-size:40px;animation:sobe 2.6s ease-out forwards;filter:drop-shadow(0 6px 16px rgba(0,0,0,.5))}
@@ -232,7 +236,7 @@ button.pilula:hover{border-color:var(--a);color:var(--texto)}
 .dock .redondo .contador{position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;border-radius:9px;background:var(--a);color:#04110D;font-size:10px;font-weight:700;line-height:18px;padding:0 4px}
 
 /* ---------- aviso ---------- */
-#aviso{position:fixed;left:50%;top:22px;transform:translate(-50%,-20px);z-index:50;padding:12px 18px;border-radius:14px;font-size:14px;
+#aviso{position:fixed;left:50%;top:78px;transform:translate(-50%,-20px);z-index:50;padding:12px 18px;border-radius:14px;font-size:14px;
   background:var(--panel-forte);backdrop-filter:blur(18px);border:1px solid var(--linha-forte);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;
   display:flex;align-items:center;gap:10px;max-width:90vw}
 #aviso.mostrar{opacity:1;transform:translate(-50%,0)}
@@ -245,6 +249,8 @@ button.pilula:hover{border-color:var(--a);color:var(--texto)}
   body{overflow:auto}
   #sala{grid-template-columns:1fr;padding:10px;gap:10px}
   #sala.sem-painel{gap:10px}
+  #grade{gap:8px}
+  #grade[data-n="2"]{grid-template-columns:1fr}
   .lateral{position:fixed;left:10px;right:10px;top:74px;bottom:96px;width:auto;z-index:20;background:var(--panel-forte)}
   #sala.sem-painel .lateral{display:none}
   .conteudo{width:auto}
@@ -319,18 +325,14 @@ button.pilula:hover{border-color:var(--a);color:var(--texto)}
   </header>
 
   <main class="palco" id="palco">
-    <div class="bloco" id="blocoRemoto">
-      <video id="videoRemoto" autoplay playsinline></video>
-      <div class="avatar"><span id="inicialRemota">?</span></div>
-      <div class="nome"><svg class="mic-x" data-ico="micx"></svg><span id="nomeRemoto">Convidado</span></div>
-      <div class="espera" id="espera">
-        <div>
-          <div class="radar"><i></i><i></i><i></i><b></b></div>
-          <h2 id="esperaTitulo">Aguardando o convidado</h2>
-          <p id="esperaTexto">Envie este código para a outra pessoa entrar na sala.</p>
-          <div class="codigo-grande" id="codigoGrande"></div>
-          <button class="btn fantasma" id="btnCopiar2"><svg data-ico="copiar"></svg>Copiar link do convidado</button>
-        </div>
+    <div id="grade" data-n="0"></div>
+    <div class="espera" id="espera">
+      <div>
+        <div class="radar"><i></i><i></i><i></i><b></b></div>
+        <h2 id="esperaTitulo">Aguardando o convidado</h2>
+        <p id="esperaTexto">Envie o link para os convidados entrarem na linha.</p>
+        <div class="codigo-grande" id="codigoGrande"></div>
+        <button class="btn fantasma" id="btnCopiar2"><svg data-ico="copiar"></svg>Copiar link do convidado</button>
       </div>
     </div>
     <div class="bloco" id="blocoLocal">
@@ -421,7 +423,8 @@ document.querySelectorAll('svg[data-ico]').forEach(s=>{s.outerHTML=icone(s.datas
 const $=s=>document.querySelector(s);
 const PREFIXO='na-linha-com-edi-v1-';
 const LETRAS='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-const st={peer:null,call:null,conn:null,local:null,remoto:null,tela:null,anfitriao:false,codigo:'',nome:'',outro:'Convidado',
+const MAXIMO=4; /* pessoas por sala, contando o Edi */
+const st={peer:null,pares:new Map(),local:null,tela:null,anfitriao:false,codigo:'',nome:'',
   mic:true,cam:true,t0:0,relogio:null,gravador:null,pedacos:[],desenho:null,destinoAudio:null,naoLidas:0,aba:'chat'};
 let audioCtx=null;
 function ac(){if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();return audioCtx}
@@ -513,22 +516,30 @@ function criarSala(){
   if(typeof Peer==='undefined')return avisar('Não foi possível carregar o PeerJS. Verifique a internet.','erro');
   carregando(true);st.anfitriao=true;st.codigo=gerarCodigo();abrirAnfitriao();
 }
+/* Cada pessoa se liga direto com todas as outras (até MAXIMO).
+   O estúdio do Edi (id fixo) recebe quem chega e manda a lista de quem já está na sala;
+   quem chegou liga para cada um dessa lista. */
+function prepararPeer(p){
+  p.on('call',c=>{if(!aceitar(c.peer,c.metadata))return c.close();c.answer(st.local);ligarChamada(c)});
+  p.on('connection',c=>{
+    if(!aceitar(c.peer,c.metadata)){c.on('open',()=>{c.send({t:'cheia'});setTimeout(()=>c.close(),400)});return}
+    ligarDados(c);
+  });
+  p.on('disconnected',()=>{if(!p.destroyed)p.reconnect()});
+}
+function aceitar(id,meta){
+  if(!meta||meta.sala!==st.codigo)return false;
+  return st.pares.has(id)||st.pares.size<MAXIMO-1;
+}
 function abrirAnfitriao(){
   const p=new Peer(PREFIXO+st.codigo);st.peer=p;
   p.on('open',()=>{carregando(false);mostrarSala();estado('espera','Aguardando')});
   p.on('error',e=>{
     if(e.type==='unavailable-id'){p.destroy();st.codigo=gerarCodigo();abrirAnfitriao();return}
+    if(e.type==='peer-unavailable')return;
     erroPeer(e);
   });
-  p.on('call',c=>{
-    if(st.call&&st.remoto){c.close();return}
-    c.answer(st.local);ligarChamada(c);
-  });
-  p.on('connection',c=>{
-    if(st.conn&&st.conn.open){c.on('open',()=>{c.send({t:'cheia'});setTimeout(()=>c.close(),300)});return}
-    ligarDados(c);
-  });
-  p.on('disconnected',()=>{if(!p.destroyed)p.reconnect()});
+  prepararPeer(p);
 }
 
 function entrarSala(){
@@ -538,65 +549,110 @@ function entrarSala(){
   if(typeof Peer==='undefined')return avisar('Não foi possível carregar o PeerJS. Verifique a internet.','erro');
   carregando(true);st.anfitriao=false;st.codigo=cod;
   const p=new Peer();st.peer=p;
-  p.on('open',()=>{
-    carregando(false);mostrarSala();estado('espera','Conectando');
-    ligarDados(p.connect(PREFIXO+cod,{reliable:true,metadata:{nome:st.nome}}));
-    ligarChamada(p.call(PREFIXO+cod,st.local,{metadata:{nome:st.nome}}));
-  });
+  p.on('open',()=>{carregando(false);mostrarSala();estado('espera','Conectando');conectarCom(PREFIXO+cod)});
   p.on('error',e=>{
-    if(e.type==='peer-unavailable'){avisar('Sala não encontrada. Confira o código.','erro');sair(true);return}
+    if(e.type==='peer-unavailable'){
+      if(String(e.message||'').includes(PREFIXO+cod)){avisar('Sala não encontrada. Confira o código.','erro');sair(true)}
+      return;
+    }
     erroPeer(e);
   });
+  prepararPeer(p);
+}
+function conectarCom(id){
+  if(!st.peer||id===st.peer.id)return;
+  const meta={nome:st.nome,sala:st.codigo};
+  const p=par(id);p.euLiguei=true;
+  ligarDados(st.peer.connect(id,{reliable:true,metadata:meta}));
+  ligarChamada(st.peer.call(id,st.local,{metadata:meta}));
+}
+
+/* participantes */
+function par(id,nome){
+  let p=st.pares.get(id);
+  if(!p){p={id,nome:'Convidado',call:null,conn:null,stream:null,gravando:false,el:criarBloco()};st.pares.set(id,p);atualizarGrade()}
+  if(nome){p.nome=nome;nomearBloco(p)}
+  return p;
+}
+function criarBloco(){
+  const d=document.createElement('div');d.className='bloco remoto';
+  d.innerHTML=`<video autoplay playsinline></video><div class="avatar"><span>?</span></div><div class="nome">${icone('micx').replace('<svg','<svg class="mic-x"')}<span class="n">Conectando…</span></div>`;
+  $('#grade').appendChild(d);return d;
+}
+function nomearBloco(p){p.el.querySelector('.n').textContent=p.nome;p.el.querySelector('.avatar span').textContent=inicial(p.nome)}
+function atualizarGrade(){
+  const n=st.pares.size;$('#grade').dataset.n=n;$('#palco').classList.toggle('com-gente',n>0);
+  if(n>0){estado('vivo',n===1?'No ar':`No ar · ${n+1} pessoas`);iniciarRelogio()}
+}
+function removerPar(id,avisarSaida){
+  const p=st.pares.get(id);if(!p)return;
+  st.pares.delete(id);
+  try{p.call&&p.call.close()}catch(e){}
+  try{p.conn&&p.conn.close()}catch(e){}
+  p.el.remove();
+  if(avisarSaida&&p.conn){sistema(`${p.nome} saiu da linha`);avisar(`${p.nome} saiu da linha`)}
+  atualizarGrade();atualizarSeloGravacao();
+  if(!st.pares.size&&st.peer){
+    pararRelogio();
+    if(st.anfitriao){estado('espera','Aguardando');textoEspera('Aguardando o convidado','Todos saíram. O mesmo link continua valendo.')}
+    else if(!st.encerrado){estado('espera','Conectando');}
+  }
+}
+function encerrado(){
+  st.encerrado=true;
+  [...st.pares.keys()].forEach(id=>removerPar(id,false));
+  estado('perigo','Encerrada');textoEspera('A ligação terminou','O Edi encerrou o estúdio. Obrigado por participar!');
+  $('#codigoGrande').classList.add('oculto');$('#btnCopiar2').classList.add('oculto');
+  if(st.gravador)pararGravacao();
 }
 
 function ligarChamada(c){
-  st.call=c;
-  if(c.metadata&&c.metadata.nome)definirOutro(c.metadata.nome);
+  const p=par(c.peer);p.call=c;
+  if(!p.euLiguei&&c.metadata&&c.metadata.nome){p.nome=c.metadata.nome;nomearBloco(p)}
   c.on('stream',rs=>{
-    if(st.remoto===rs)return;
-    st.remoto=rs;$('#videoRemoto').srcObject=rs;$('#blocoRemoto').classList.add('conectado');
-    estado('vivo','No ar');iniciarRelogio();
-    medirNivel(rs,v=>$('#blocoRemoto').style.setProperty('--nivel',v.toFixed(3)));
-    if(st.tela)trocarVideo(st.tela.getVideoTracks()[0]);
+    if(p.stream===rs)return;p.stream=rs;
+    p.el.querySelector('video').srcObject=rs;p.el.classList.add('conectado');
+    medirNivel(rs,v=>p.el.style.setProperty('--nivel',v.toFixed(3)));
+    if(st.tela)trocarVideo(st.tela.getVideoTracks()[0],c);
     if(st.destinoAudio)ligarAudioGravacao(rs);
     const pc=c.peerConnection;
     if(pc)pc.addEventListener('iceconnectionstatechange',()=>{
-      if(pc.iceConnectionState==='failed')avisar('A rede bloqueou a conexão direta. Tente outra internet (ex.: celular).','erro');
-      if(pc.iceConnectionState==='disconnected')estado('espera','Reconectando');
-      if(pc.iceConnectionState==='connected'||pc.iceConnectionState==='completed')estado('vivo','No ar');
+      const s=pc.iceConnectionState;
+      if(s==='failed'){avisar(`Não deu para conectar com ${p.nome}. A rede pode estar bloqueando.`,'erro');removerPar(p.id,false)}
+      if(s==='disconnected')setTimeout(()=>{if(pc.iceConnectionState==='disconnected')removerPar(p.id,true)},10000);
     });
   });
-  c.on('close',fimRemoto);
-  c.on('error',()=>fimRemoto());
+  c.on('close',()=>{if(st.pares.get(p.id)===p&&p.call===c)removerPar(p.id,true)});
 }
 function ligarDados(c){
-  st.conn=c;
-  c.on('open',()=>{enviar({t:'ola',nome:st.nome});enviar({t:'estado',mic:st.mic,cam:st.cam});if(st.gravador)enviar({t:'grav',on:true})});
-  c.on('data',receber);
+  const p=par(c.peer);p.conn=c;
+  if(!p.euLiguei&&c.metadata&&c.metadata.nome){p.nome=c.metadata.nome;nomearBloco(p)}
+  c.on('open',()=>{
+    c.send({t:'ola',nome:st.nome});c.send({t:'estado',mic:st.mic,cam:st.cam});
+    if(st.gravador)c.send({t:'grav',on:true});
+    if(st.anfitriao)c.send({t:'lista',ids:[...st.pares.keys()].filter(x=>x!==c.peer)});
+  });
+  c.on('data',d=>receber(d,p));
+  c.on('close',()=>{if(st.pares.get(p.id)===p&&p.conn===c)removerPar(p.id,true)});
 }
-function enviar(o){if(st.conn&&st.conn.open)st.conn.send(o)}
-function receber(d){
+function enviar(o){st.pares.forEach(p=>{if(p.conn&&p.conn.open)p.conn.send(o)})}
+function conexoesAbertas(){return [...st.pares.values()].some(p=>p.conn&&p.conn.open)}
+function receber(d,p){
   if(!d||!d.t)return;
   switch(d.t){
-    case 'ola':definirOutro(d.nome);sistema(`${d.nome} entrou na linha`);avisar(`${d.nome} entrou na linha`);break;
-    case 'chat':mensagem(d.nome||st.outro,d.texto,false);break;
-    case 'estado':$('#blocoRemoto').classList.toggle('mic-desligado',!d.mic);$('#blocoRemoto').classList.toggle('cam-desligada',!d.cam);break;
+    case 'ola':
+      p.nome=d.nome;nomearBloco(p);
+      if(p.euLiguei)sistema(`${d.nome} está na linha`);else{sistema(`${d.nome} entrou na linha`);avisar(`${d.nome} entrou na linha`)}
+      break;
+    case 'lista':d.ids.forEach(id=>{if(!st.pares.has(id))conectarCom(id)});break;
+    case 'chat':mensagem(d.nome||p.nome,d.texto,false);break;
+    case 'estado':p.el.classList.toggle('mic-desligado',!d.mic);p.el.classList.toggle('cam-desligada',!d.cam);break;
     case 'reacao':flutuar(d.e);break;
-    case 'grav':st.outroGravando=d.on;atualizarSeloGravacao();sistema(d.on?`${st.outro} começou a gravar`:`${st.outro} parou de gravar`);break;
-    case 'tchau':sistema(`${st.outro} saiu da sala`);avisar(`${st.outro} saiu da sala`);fimRemoto();break;
-    case 'cheia':avisar('Esta sala já tem duas pessoas.','erro');sair(true);break;
+    case 'grav':p.gravando=d.on;atualizarSeloGravacao();sistema(d.on?`${p.nome} começou a gravar`:`${p.nome} parou de gravar`);break;
+    case 'tchau':removerPar(p.id,true);break;
+    case 'fim':encerrado();break;
+    case 'cheia':avisar(`Esta sala já está cheia (máximo de ${MAXIMO} pessoas).`,'erro');sair(true);break;
   }
-}
-function definirOutro(n){st.outro=n;$('#nomeRemoto').textContent=n;$('#inicialRemota').textContent=inicial(n)}
-function fimRemoto(){
-  if(!st.call&&!st.remoto)return;
-  try{st.call&&st.call.close()}catch(e){}
-  try{st.conn&&st.conn.close()}catch(e){}
-  st.call=null;st.conn=null;st.remoto=null;st.outroGravando=false;atualizarSeloGravacao();
-  $('#videoRemoto').srcObject=null;$('#blocoRemoto').classList.remove('conectado','mic-desligado','cam-desligada');
-  pararRelogio();
-  if(st.anfitriao){estado('espera','Aguardando');textoEspera('Aguardando o convidado','O convidado saiu. O mesmo link continua valendo.')}
-  else{estado('perigo','Encerrada');textoEspera('A ligação terminou','O Edi encerrou o estúdio. Obrigado por participar!');$('#codigoGrande').classList.add('oculto');$('#btnCopiar2').classList.add('oculto')}
 }
 function estado(tipo,txt){const p=$('#pontoEstado');p.className='ponto'+(tipo==='vivo'?' vivo':tipo==='perigo'?' perigo':'');$('#textoEstado').textContent=txt}
 function textoEspera(t,p){$('#esperaTitulo').textContent=t;$('#esperaTexto').textContent=p}
@@ -610,7 +666,8 @@ function mostrarSala(){
   $('#codigoTopo').textContent=st.codigo;
   $('#codigoGrande').innerHTML=st.codigo.split('').map(l=>`<span>${l}</span>`).join('');
   $('#codigoGrande').classList.toggle('oculto',!st.anfitriao);$('#btnCopiar2').classList.toggle('oculto',!st.anfitriao);
-  if(st.anfitriao)textoEspera('Aguardando o convidado','Envie o link (ou este código) para o convidado entrar na linha.');
+  st.encerrado=false;
+  if(st.anfitriao)textoEspera('Aguardando o convidado',`Envie o link (ou este código) para os convidados. Cabem até ${MAXIMO-1}.`);
   else textoEspera('Entrando na linha…','Conectando com o estúdio do Edi (sala '+st.codigo+').');
   $('#tempo').textContent='00:00';
   if(innerWidth<980){$('#sala').classList.add('sem-painel');$('#btnPainel').classList.remove('ativo')}
@@ -621,12 +678,12 @@ function copiarCodigo(){const l=linkConvite();navigator.clipboard.writeText(l).t
 $('#btnCopiar').onclick=copiarCodigo;$('#btnCopiar2').onclick=copiarCodigo;
 
 function sair(silencioso){
-  enviar({t:'tchau'});
+  enviar({t:st.anfitriao?'fim':'tchau'});
   if(st.gravador)pararGravacao();
   if(st.tela)pararTela();
-  setTimeout(()=>{try{st.call&&st.call.close()}catch(e){};try{st.peer&&st.peer.destroy()}catch(e){};st.peer=null;st.call=null;st.conn=null;st.remoto=null},150);
+  const peer=st.peer;st.peer=null;
+  setTimeout(()=>{[...st.pares.keys()].forEach(id=>removerPar(id,false));try{peer&&peer.destroy()}catch(e){}},200);
   pararRelogio();st.t0=0;
-  $('#videoRemoto').srcObject=null;$('#blocoRemoto').classList.remove('conectado','mic-desligado','cam-desligada');
   $('#sala').classList.add('oculto');$('#recepcao').classList.remove('oculto');carregando(false);
   $('#mensagens').innerHTML='<div class="vazio" id="chatVazio">Nenhuma mensagem ainda.<br>Use o chat para mandar links ou textos.</div>';
   history.replaceState(null,'',location.pathname);
@@ -649,9 +706,12 @@ $('#nome').addEventListener('keydown',e=>{if(e.key==='Enter')($('#codigo').value
 })();
 
 /* ================= COMPARTILHAR TELA ================= */
-function trocarVideo(track){
-  const pc=st.call&&st.call.peerConnection;if(!pc||!track)return;
-  const s=pc.getSenders().find(x=>x.track&&x.track.kind==='video');if(s)s.replaceTrack(track);
+function trocarVideo(track,soEsta){
+  if(!track)return;
+  (soEsta?[soEsta]:[...st.pares.values()].map(p=>p.call)).forEach(c=>{
+    const pc=c&&c.peerConnection;if(!pc)return;
+    const s=pc.getSenders().find(x=>x.track&&x.track.kind==='video');if(s)s.replaceTrack(track);
+  });
 }
 async function alternarTela(){
   if(st.tela)return pararTela();
@@ -680,13 +740,24 @@ function ligarAudioGravacao(stream){const tr=stream&&stream.getAudioTracks()[0];
 function iniciarGravacao(){
   if(!window.MediaRecorder)return avisar('Este navegador não consegue gravar.','erro');
   const c=document.createElement('canvas');c.width=1280;c.height=720;const g=c.getContext('2d');
-  const vr=$('#videoRemoto'),vl=$('#videoLocal');
+  const vl=$('#videoLocal');
+  const CELULAS={0:[[0,0,1280,720]],1:[[0,0,1280,720]],2:[[0,0,634,720],[646,0,634,720]],3:[[0,0,1280,354],[0,366,634,354],[646,366,634,354]]};
   st.desenho=setInterval(()=>{
     g.fillStyle='#070B14';g.fillRect(0,0,1280,720);
-    const remotoOk=st.remoto&&vr.videoWidth&&!$('#blocoRemoto').classList.contains('cam-desligada');
-    if(remotoOk)cobrir(g,vr,0,0,1280,720);
-    else{const r=g.createRadialGradient(640,360,0,640,360,600);r.addColorStop(0,'rgba(46,242,196,.18)');r.addColorStop(1,'transparent');g.fillStyle=r;g.fillRect(0,0,1280,720);
-      g.fillStyle='#E6F1FF';g.font='600 34px Segoe UI, sans-serif';g.textAlign='center';g.fillText(st.remoto?st.outro:'Aguardando convidado',640,370)}
+    const lista=[...st.pares.values()];
+    if(!lista.length){const r=g.createRadialGradient(640,360,0,640,360,600);r.addColorStop(0,'rgba(46,242,196,.18)');r.addColorStop(1,'transparent');g.fillStyle=r;g.fillRect(0,0,1280,720);
+      g.fillStyle='#E6F1FF';g.font='600 34px Segoe UI, sans-serif';g.textAlign='center';g.fillText('Aguardando convidados',640,370)}
+    lista.forEach((p,i)=>{
+      const [x,y,w,h]=CELULAS[lista.length][i],v=p.el.querySelector('video');
+      g.save();g.beginPath();g.roundRect(x,y,w,h,lista.length>1?18:0);g.clip();g.fillStyle='#0a101c';g.fillRect(x,y,w,h);
+      if(p.stream&&v.videoWidth&&!p.el.classList.contains('cam-desligada'))cobrir(g,v,x,y,w,h);
+      else{g.fillStyle='rgba(46,242,196,.18)';g.beginPath();g.arc(x+w/2,y+h/2,Math.min(w,h)*.16,0,7);g.fill();
+        g.fillStyle='#E6F1FF';g.font=`700 ${Math.round(Math.min(w,h)*.14)}px Segoe UI, sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(inicial(p.nome),x+w/2,y+h/2+2);g.textBaseline='alphabetic'}
+      g.font='600 15px Segoe UI, sans-serif';const tw=g.measureText(p.nome).width;
+      g.fillStyle='rgba(7,11,20,.65)';g.beginPath();g.roundRect(x+16,y+h-48,tw+28,32,16);g.fill();
+      g.fillStyle='#E6F1FF';g.textAlign='left';g.fillText(p.nome,x+30,y+h-27);
+      g.restore();
+    });
     if(vl.videoWidth&&(st.cam||st.tela)){const w=336,h=st.tela?189:210,x=1280-w-28,y=720-h-28;
       g.save();g.beginPath();g.roundRect(x,y,w,h,18);g.clip();g.fillStyle='#000';g.fillRect(x,y,w,h);cobrir(g,vl,x,y,w,h,!st.tela&&!st.sintetico);g.restore();
       g.strokeStyle='rgba(46,242,196,.7)';g.lineWidth=2;g.beginPath();g.roundRect(x,y,w,h,18);g.stroke()}
@@ -695,7 +766,7 @@ function iniciarGravacao(){
     g.fillStyle='#E6F1FF';g.font='600 16px Segoe UI, sans-serif';g.textAlign='left';g.fillText(selo,62,50);
   },1000/30);
   const a=ac();st.destinoAudio=a.createMediaStreamDestination();
-  ligarAudioGravacao(st.local);ligarAudioGravacao(st.remoto);
+  ligarAudioGravacao(st.local);st.pares.forEach(p=>ligarAudioGravacao(p.stream));
   const fluxo=new MediaStream([...c.captureStream(30).getVideoTracks(),...st.destinoAudio.stream.getAudioTracks()]);
   const tipo=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
   st.pedacos=[];
@@ -704,7 +775,7 @@ function iniciarGravacao(){
   r.onstop=()=>{baixar(new Blob(st.pedacos,{type:'video/webm'}),`na-linha-com-edi_${dataArquivo()}.webm`);avisar('Gravação salva na pasta Downloads.')};
   r.start(1000);st.gravador=r;
   $('#btnGravar').classList.add('gravando');$('#rotuloGravar').textContent='Parar';
-  enviar({t:'grav',on:true});atualizarSeloGravacao();avisar('Gravando. A outra pessoa foi avisada.');
+  enviar({t:'grav',on:true});atualizarSeloGravacao();avisar('Gravando. Todos na sala foram avisados.');
 }
 function pararGravacao(){
   if(!st.gravador)return;st.gravador.stop();st.gravador=null;clearInterval(st.desenho);st.destinoAudio=null;
@@ -712,9 +783,9 @@ function pararGravacao(){
   enviar({t:'grav',on:false});atualizarSeloGravacao();
 }
 function atualizarSeloGravacao(){
-  const eu=!!st.gravador,ele=!!st.outroGravando;
-  $('#seloGravando').hidden=!(eu||ele);
-  $('#textoGravando').textContent=eu&&ele?'Os dois gravando':eu?'Você está gravando':`${st.outro} está gravando`;
+  const eu=!!st.gravador,outros=[...st.pares.values()].filter(p=>p.gravando).map(p=>p.nome);
+  $('#seloGravando').hidden=!(eu||outros.length);
+  $('#textoGravando').textContent=eu?(outros.length?'Você e outros gravando':'Você está gravando'):outros.length===1?`${outros[0]} está gravando`:`${outros.length} pessoas gravando`;
 }
 $('#btnGravar').onclick=()=>st.gravador?pararGravacao():iniciarGravacao();
 
@@ -740,7 +811,7 @@ function mensagem(nome,texto,minha){
 }
 function sistema(t){const v=$('#chatVazio');if(v)v.remove();const d=document.createElement('div');d.className='msg sistema';d.textContent=t;$('#mensagens').appendChild(d);$('#mensagens').scrollTop=1e9}
 $('#formChat').onsubmit=e=>{e.preventDefault();const t=$('#textoChat').value.trim();if(!t)return;
-  if(!st.conn||!st.conn.open)return avisar('Ainda não há ninguém na sala para receber.','erro');
+  if(!conexoesAbertas())return avisar('Ainda não há ninguém na sala para receber.','erro');
   enviar({t:'chat',nome:st.nome,texto:t});mensagem(st.nome,t,true);$('#textoChat').value=''};
 
 /* reações */
@@ -777,7 +848,7 @@ $('#btnMarcarTempo').onclick=()=>{const m=`[${tempoAtual()}] `,i=notas.selection
   const quebra=pre&&!pre.endsWith('\n')?'\n':'';notas.value=pre+quebra+m+notas.value.slice(notas.selectionEnd);
   const p=i+quebra.length+m.length;notas.focus();notas.setSelectionRange(p,p);localStorage.setItem('nalinha.notas',notas.value)};
 $('#btnBaixarNotas').onclick=()=>{
-  const txt=`NA LINHA COM EDI — ${new Date().toLocaleString('pt-BR')}\nSala: ${st.codigo||'-'}   Com: ${st.outro}   Duração: ${tempoAtual()}\n\nROTEIRO\n`+
+  const txt=`NA LINHA COM EDI — ${new Date().toLocaleString('pt-BR')}\nSala: ${st.codigo||'-'}   Com: ${[...st.pares.values()].map(p=>p.nome).join(', ')||'-'}   Duração: ${tempoAtual()}\n\nROTEIRO\n`+
     roteiro.map(q=>`${q.feita?'[x]':'[ ]'} ${q.texto}${q.quando?'  (aos '+q.quando+')':''}`).join('\n')+`\n\nANOTAÇÕES\n${notas.value}\n`;
   baixar(new Blob([txt],{type:'text/plain;charset=utf-8'}),`notas_na-linha-com-edi_${dataArquivo()}.txt`);
 };
@@ -786,7 +857,7 @@ $('#btnBaixarNotas').onclick=()=>{
 $('#nome').value=localStorage.getItem('nalinha.nome')||'';
 if(/^#[A-Z0-9]{6}$/i.test(location.hash))$('#codigo').value=location.hash.slice(1).toUpperCase();
 iniciarMidia();
-window.addEventListener('beforeunload',()=>enviar({t:'tchau'}));
+window.addEventListener('beforeunload',()=>enviar({t:st.anfitriao?'fim':'tchau'}));
 </script>
 </body>
 </html>
