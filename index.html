@@ -235,6 +235,33 @@ button.pilula:hover{border-color:var(--a);color:var(--texto)}
 .dock .redondo{position:relative}
 .dock .redondo .contador{position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;border-radius:9px;background:var(--a);color:#04110D;font-size:10px;font-weight:700;line-height:18px;padding:0 4px}
 
+/* ---------- modo ao vivo / trancar ---------- */
+#btnOcultar.ligado{background:rgba(139,92,246,.16);border-color:rgba(139,92,246,.6);color:#d6c8ff}
+#btnTrancar.ligado{background:rgba(255,176,32,.12);border-color:rgba(255,176,32,.55);color:#ffd88a}
+.modo-live #codigoTopo,.modo-live .codigo-grande span{color:var(--b);text-shadow:none;letter-spacing:.1em}
+
+/* ---------- painel de fundo ---------- */
+#painelFundo{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:40;width:min(540px,calc(100vw - 24px));padding:16px;background:var(--panel-forte);animation:abreFundo .2s ease-out}
+@keyframes abreFundo{from{opacity:0;transform:translate(-50%,8px)}}
+.pf-topo{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:14px}
+.pf-fechar{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:var(--mudo)}
+.pf-fechar:hover{background:rgba(255,255,255,.08);color:var(--texto)}
+.pf-fechar svg{width:18px;height:18px}
+.pf-grade{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pf-op{position:relative;aspect-ratio:16/10;border-radius:12px;overflow:hidden;border:2px solid var(--linha);background:#0a101c center/cover no-repeat;
+  display:flex;align-items:flex-end;padding:6px;transition:border-color .2s,transform .15s,box-shadow .2s}
+.pf-op:hover{transform:translateY(-2px);border-color:var(--linha-forte)}
+.pf-op.ativa{border-color:var(--a);box-shadow:0 0 18px rgba(46,242,196,.35)}
+.pf-op span{position:relative;z-index:1;font-size:11px;font-weight:600;background:rgba(7,11,20,.72);padding:3px 8px;border-radius:999px;white-space:nowrap}
+.pf-op svg{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:24px;height:24px;color:var(--mudo)}
+.pf-op.desfoque::before{content:"";position:absolute;inset:-10px;background:radial-gradient(circle at 50% 70%,rgba(230,241,255,.55) 0 18%,transparent 19%),linear-gradient(135deg,#2a3b55,#3b2a55);filter:blur(var(--b-px,3px))}
+.pf-op.desfoque.forte{--b-px:7px}
+.pf-op.desfoque::after{content:"";position:absolute;left:50%;bottom:-6px;width:36%;height:62%;transform:translateX(-50%);border-radius:50% 50% 0 0;background:rgba(230,241,255,.75)}
+.pf-op.desfoque span{z-index:2}
+.pf-dica{font-size:12px;color:var(--mudo);margin-top:12px;line-height:1.5}
+.pf-dica.carregando::before{content:"";display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;border:2px solid var(--a);border-right-color:transparent;animation:gira .8s linear infinite;vertical-align:-1px}
+@keyframes gira{to{transform:rotate(360deg)}}
+
 /* ---------- aviso ---------- */
 #aviso{position:fixed;left:50%;top:78px;transform:translate(-50%,-20px);z-index:50;padding:12px 18px;border-radius:14px;font-size:14px;
   background:var(--panel-forte);backdrop-filter:blur(18px);border:1px solid var(--linha-forte);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;
@@ -257,6 +284,9 @@ button.pilula:hover{border-color:var(--a);color:var(--texto)}
   .topo{gap:8px;padding:8px 10px;overflow:hidden}
   .topo .marca{font-size:0;letter-spacing:0;gap:0}
   .pilula{white-space:nowrap;padding:0 10px}
+  .topo .pilula .rot{display:none}
+  #painelFundo{bottom:90px}
+  .pf-grade{grid-template-columns:repeat(3,1fr)}
   .dock{gap:6px;padding:8px 10px;max-width:100%}
   .dock .redondo{width:44px;height:44px}
   .dock .sep{margin:0 2px}
@@ -268,6 +298,15 @@ button.pilula:hover{border-color:var(--a);color:var(--texto)}
 @media (max-width:520px){
   #pontoEstado+span{display:none}
   .topo .pilula:has(#tempo) svg{display:none}
+  .topo{gap:5px;padding:8px}
+  .topo .pilula{height:32px;padding:0 8px;gap:5px}
+  .topo .logo{display:none}
+  #btnCopiar b{letter-spacing:.08em}
+  .dock{gap:4px;padding:7px 8px}
+  .dock .redondo{width:38px;height:38px}
+  .dock .redondo svg{width:18px;height:18px}
+  .dock .sep{display:none}
+  #btnSair{width:46px}
 }
 </style>
 </head>
@@ -308,6 +347,7 @@ button.pilula:hover{border-color:var(--a);color:var(--texto)}
         <button class="redondo" data-alterna="mic" title="Ligar ou desligar o microfone"><svg data-ico="mic"></svg></button>
         <div class="ondas" id="ondasPrevia"></div>
         <button class="redondo" data-alterna="cam" title="Ligar ou desligar a câmera"><svg data-ico="cam"></svg></button>
+        <button class="redondo" id="btnFundoPrevia" title="Mudar o fundo da câmera"><svg data-ico="fundo"></svg></button>
       </div>
     </div>
   </div>
@@ -321,7 +361,9 @@ button.pilula:hover{border-color:var(--a);color:var(--texto)}
     <span class="pilula" id="seloGravando" hidden><span class="ponto perigo"></span><span id="textoGravando">Gravando</span></span>
     <span class="pilula"><span class="ponto" id="pontoEstado"></span><span id="textoEstado">Aguardando</span></span>
     <span class="pilula"><svg data-ico="relogio"></svg><span id="tempo">00:00</span></span>
-    <button class="pilula" id="btnCopiar" title="Copiar o link da sala">Sala <b id="codigoTopo">——</b><svg data-ico="copiar"></svg></button>
+    <button class="pilula" id="btnOcultar" title="Esconder o código da sala (para transmissões ao vivo)"><svg data-ico="olho"></svg><span class="rot">Ocultar código</span></button>
+    <button class="pilula" id="btnTrancar" title="Trancar a sala: ninguém novo consegue entrar"><svg data-ico="cadeadoAberto"></svg><span class="rot">Trancar sala</span></button>
+    <button class="pilula" id="btnCopiar" title="Copiar o link da sala"><span class="rot">Sala</span> <b id="codigoTopo">——</b><svg data-ico="copiar"></svg></button>
   </header>
 
   <main class="palco" id="palco">
@@ -387,6 +429,7 @@ button.pilula:hover{border-color:var(--a);color:var(--texto)}
   <nav class="dock vidro">
     <div class="item"><button class="redondo" id="btnMicSala" data-alterna="mic" title="Ligar ou desligar o microfone"><svg data-ico="mic"></svg></button><small>Microfone</small></div>
     <div class="item"><button class="redondo" data-alterna="cam" title="Ligar ou desligar a câmera"><svg data-ico="cam"></svg></button><small>Câmera</small></div>
+    <div class="item"><button class="redondo" id="btnFundo" title="Mudar o fundo da câmera"><svg data-ico="fundo"></svg></button><small>Fundo</small></div>
     <div class="item"><button class="redondo" id="btnTela" title="Compartilhar a sua tela"><svg data-ico="tela"></svg></button><small>Tela</small></div>
     <div class="item"><button class="redondo" id="btnGravar" title="Gravar o episódio em vídeo"><svg data-ico="gravar"></svg></button><small id="rotuloGravar">Gravar</small></div>
     <div class="item"><button class="redondo ativo" id="btnPainel" title="Mostrar ou esconder o painel lateral"><svg data-ico="painel"></svg><span class="contador oculto" id="naoLidasDock">0</span></button><small>Painel</small></div>
@@ -394,6 +437,13 @@ button.pilula:hover{border-color:var(--a);color:var(--texto)}
     <div class="item"><button class="redondo" id="btnSair" title="Encerrar e sair da sala"><svg data-ico="desligar"></svg></button><small>Sair</small></div>
   </nav>
 </section>
+
+<div id="painelFundo" class="vidro oculto">
+  <div class="pf-topo"><b>Fundo da câmera</b><button class="pf-fechar" id="fecharFundo" title="Fechar"><svg data-ico="x"></svg></button></div>
+  <div class="pf-grade" id="opcoesFundo"></div>
+  <p class="pf-dica" id="dicaFundo">O recorte é feito no seu próprio computador. Na primeira vez leva alguns segundos para carregar.</p>
+  <input type="file" id="arquivoFundo" accept="image/*" hidden>
+</div>
 
 <div id="aviso"></div>
 
@@ -414,7 +464,14 @@ const ICONES={
   relogio:'<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>',
   baixar:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
   certo:'<polyline points="20 6 9 17 4 12"/>',
-  x:'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>'
+  x:'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+  olho:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  olhox:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><line x1="3" y1="3" x2="21" y2="21"/>',
+  cadeado:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  cadeadoAberto:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.8"/>',
+  fundo:'<path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+  imagem:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',
+  bloqueio:'<circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/>'
 };
 function icone(nome){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONES[nome]}</svg>`}
 document.querySelectorAll('svg[data-ico]').forEach(s=>{s.outerHTML=icone(s.dataset.ico)});
@@ -466,6 +523,7 @@ async function iniciarMidia(){
     catch(e2){estado.textContent='sem câmera e sem microfone'}
   }
   if(!video){video=videoSintetico();st.sintetico=true;document.body.classList.add('sintetico')}
+  st.camTrack=video;
   if(!audio){audio=audioSilencioso();st.semMic=true}
   st.local=new MediaStream([video,audio]);
   $('#videoPrevia').srcObject=st.local;
@@ -490,7 +548,7 @@ function medirNivel(stream,cb){
 function alternar(tipo){
   if(!st.local)return;
   if(tipo==='mic'){st.mic=!st.mic;st.local.getAudioTracks().forEach(t=>t.enabled=st.mic)}
-  else{st.cam=!st.cam;st.local.getVideoTracks().forEach(t=>t.enabled=st.cam)}
+  else{st.cam=!st.cam;[st.camTrack,fx.trilha,...st.local.getVideoTracks()].forEach(t=>{if(t)t.enabled=st.cam})}
   document.querySelectorAll(`[data-alterna="${tipo}"]`).forEach(b=>b.classList.toggle('desligado',tipo==='mic'?!st.mic:!st.cam));
   $('#blocoLocal').classList.toggle('mic-desligado',!st.mic);
   $('#blocoLocal').classList.toggle('cam-desligada',!st.cam&&!st.tela);
@@ -522,14 +580,15 @@ function criarSala(){
 function prepararPeer(p){
   p.on('call',c=>{if(!aceitar(c.peer,c.metadata))return c.close();c.answer(st.local);ligarChamada(c)});
   p.on('connection',c=>{
-    if(!aceitar(c.peer,c.metadata)){c.on('open',()=>{c.send({t:'cheia'});setTimeout(()=>c.close(),400)});return}
+    if(!aceitar(c.peer,c.metadata)){const t=st.trancada?'trancada':'cheia';c.on('open',()=>{c.send({t});setTimeout(()=>c.close(),400)});return}
     ligarDados(c);
   });
   p.on('disconnected',()=>{if(!p.destroyed)p.reconnect()});
 }
 function aceitar(id,meta){
   if(!meta||meta.sala!==st.codigo)return false;
-  return st.pares.has(id)||st.pares.size<MAXIMO-1;
+  if(st.pares.has(id))return true;
+  return !st.trancada&&st.pares.size<MAXIMO-1;
 }
 function abrirAnfitriao(){
   const p=new Peer(PREFIXO+st.codigo);st.peer=p;
@@ -594,7 +653,7 @@ function removerPar(id,avisarSaida){
   atualizarGrade();atualizarSeloGravacao();
   if(!st.pares.size&&st.peer){
     pararRelogio();
-    if(st.anfitriao){estado('espera','Aguardando');textoEspera('Aguardando o convidado','Todos saíram. O mesmo link continua valendo.')}
+    if(st.anfitriao){estado('espera','Aguardando');textoEspera('Aguardando o convidado',st.trancada?'Todos saíram. A sala está trancada: destranque para alguém entrar.':'Todos saíram. O mesmo link continua valendo.')}
     else if(!st.encerrado){estado('espera','Conectando');}
   }
 }
@@ -631,6 +690,7 @@ function ligarDados(c){
     c.send({t:'ola',nome:st.nome});c.send({t:'estado',mic:st.mic,cam:st.cam});
     if(st.gravador)c.send({t:'grav',on:true});
     if(st.anfitriao)c.send({t:'lista',ids:[...st.pares.keys()].filter(x=>x!==c.peer)});
+    if(st.anfitriao&&st.trancada)c.send({t:'tranca',on:true});
   });
   c.on('data',d=>receber(d,p));
   c.on('close',()=>{if(st.pares.get(p.id)===p&&p.conn===c)removerPar(p.id,true)});
@@ -652,6 +712,8 @@ function receber(d,p){
     case 'tchau':removerPar(p.id,true);break;
     case 'fim':encerrado();break;
     case 'cheia':avisar(`Esta sala já está cheia (máximo de ${MAXIMO} pessoas).`,'erro');sair(true);break;
+    case 'trancada':avisar('Esta sala está trancada. Peça para o Edi destrancar.','erro');sair(true);break;
+    case 'tranca':st.trancada=d.on;sistema(`${p.nome} ${d.on?'trancou':'destrancou'} a sala`);break;
   }
 }
 function estado(tipo,txt){const p=$('#pontoEstado');p.className='ponto'+(tipo==='vivo'?' vivo':tipo==='perigo'?' perigo':'');$('#textoEstado').textContent=txt}
@@ -663,18 +725,46 @@ function pararRelogio(){clearInterval(st.relogio);st.relogio=null}
 /* ================= TELA DA SALA ================= */
 function mostrarSala(){
   $('#recepcao').classList.add('oculto');$('#sala').classList.remove('oculto');
-  $('#codigoTopo').textContent=st.codigo;
-  $('#codigoGrande').innerHTML=st.codigo.split('').map(l=>`<span>${l}</span>`).join('');
+  st.trancada=false;atualizarTranca();
+  $('#btnTrancar').classList.toggle('oculto',!st.anfitriao);
   $('#codigoGrande').classList.toggle('oculto',!st.anfitriao);$('#btnCopiar2').classList.toggle('oculto',!st.anfitriao);
   st.encerrado=false;
-  if(st.anfitriao)textoEspera('Aguardando o convidado',`Envie o link (ou este código) para os convidados. Cabem até ${MAXIMO-1}.`);
-  else textoEspera('Entrando na linha…','Conectando com o estúdio do Edi (sala '+st.codigo+').');
+  if(!st.anfitriao)textoEspera('Entrando na linha…','Conectando com o estúdio do Edi.');
+  mostrarCodigo();
   $('#tempo').textContent='00:00';
   if(innerWidth<980){$('#sala').classList.add('sem-painel');$('#btnPainel').classList.remove('ativo')}
-  history.replaceState(null,'','#'+st.codigo);
 }
 function linkConvite(){return location.protocol.startsWith('http')?location.origin+location.pathname+'#'+st.codigo:st.codigo}
-function copiarCodigo(){const l=linkConvite();navigator.clipboard.writeText(l).then(()=>avisar(l===st.codigo?'Código '+l+' copiado.':'Link do convidado copiado. É só colar no WhatsApp.'),()=>avisar('Link: '+l))}
+function copiarCodigo(){const l=linkConvite();
+  navigator.clipboard.writeText(l).then(
+    ()=>avisar(st.oculto?'Link copiado. O código continua escondido na tela.':l===st.codigo?'Código '+l+' copiado.':'Link do convidado copiado. É só colar no WhatsApp.'),
+    ()=>avisar(st.oculto?'Não deu para copiar. Desligue o modo ao vivo para ver o código.':'Link: '+l,'erro'))}
+
+/* modo ao vivo: esconde o código na tela e na barra de endereço */
+st.oculto=localStorage.getItem('nalinha.oculto')==='1';
+function mostrarCodigo(){
+  const c=st.oculto?'••••••':st.codigo;
+  $('#codigoTopo').textContent=c;
+  $('#codigoGrande').innerHTML=c.split('').map(l=>`<span>${l}</span>`).join('');
+  document.body.classList.toggle('modo-live',st.oculto);
+  const b=$('#btnOcultar');b.classList.toggle('ligado',st.oculto);
+  b.innerHTML=icone(st.oculto?'olhox':'olho')+`<span class="rot">${st.oculto?'Modo ao vivo':'Ocultar código'}</span>`;
+  b.title=st.oculto?'Código escondido. Clique para mostrar de novo.':'Esconder o código da sala (para transmissões ao vivo)';
+  if(st.codigo&&!$('#sala').classList.contains('oculto'))history.replaceState(null,'',st.oculto?location.pathname:'#'+st.codigo);
+  if(st.anfitriao&&!st.pares.size)textoEspera('Aguardando o convidado',st.oculto?'Modo ao vivo: o código está escondido. Use “Copiar link” para convidar sem mostrar.':`Envie o link (ou este código) para os convidados. Cabem até ${MAXIMO-1}.`);
+}
+$('#btnOcultar').onclick=()=>{st.oculto=!st.oculto;localStorage.setItem('nalinha.oculto',st.oculto?'1':'0');mostrarCodigo();
+  avisar(st.oculto?'Modo ao vivo: código escondido. Pode transmitir.':'Código visível de novo.')};
+
+/* trancar a sala: só o Edi (anfitrião) usa */
+function atualizarTranca(){
+  const b=$('#btnTrancar');b.classList.toggle('ligado',st.trancada);
+  b.innerHTML=icone(st.trancada?'cadeado':'cadeadoAberto')+`<span class="rot">${st.trancada?'Sala trancada':'Trancar sala'}</span>`;
+  b.title=st.trancada?'Sala trancada: ninguém novo entra. Clique para destrancar.':'Trancar a sala: ninguém novo consegue entrar';
+}
+$('#btnTrancar').onclick=()=>{st.trancada=!st.trancada;atualizarTranca();enviar({t:'tranca',on:st.trancada});
+  sistema(st.trancada?'Você trancou a sala. Ninguém novo consegue entrar.':'Você destrancou a sala.');
+  avisar(st.trancada?'Sala trancada. Ninguém novo entra, nem com o link.':'Sala destrancada.')};
 $('#btnCopiar').onclick=copiarCodigo;$('#btnCopiar2').onclick=copiarCodigo;
 
 function sair(silencioso){
@@ -729,6 +819,168 @@ function pararTela(){
   $('#btnTela').classList.remove('ativo');
 }
 $('#btnTela').onclick=alternarTela;
+
+/* ================= FUNDO DA CÂMERA ================= */
+/* Recorta a pessoa com o MediaPipe (roda no próprio computador) e troca ou desfoca o fundo. */
+const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0';
+const MODELO='https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite';
+const FUNDOS=[
+  {id:'nenhum',nome:'Sem efeito',ico:'bloqueio'},
+  {id:'leve',nome:'Desfoque leve',desfoque:10},
+  {id:'forte',nome:'Desfoque forte',desfoque:24},
+  {id:'aurora',nome:'Aurora'},
+  {id:'estudio',nome:'Estúdio no ar'},
+  {id:'cidade',nome:'Cidade à noite'},
+  {id:'imagem',nome:'Sua imagem',ico:'imagem'}
+];
+const fx={modo:'nenhum',seg:null,carregando:null,trilha:null,timer:null,bg:null,imagem:null,cache:{}};
+
+function novoCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function semente(n){return()=>{n=(n*16807)%2147483647;return n/2147483647}}
+function desenharCobrindo(g,img,w,h){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,e=Math.max(w/iw,h/ih);g.drawImage(img,(w-iw*e)/2,(h-ih*e)/2,iw*e,ih*e)}
+
+function gerarFundo(id){
+  if(fx.cache[id])return fx.cache[id];
+  const W=1280,H=720,c=novoCanvas(W,H),g=c.getContext('2d');
+  if(id==='aurora'){
+    g.fillStyle='#070B14';g.fillRect(0,0,W,H);
+    [[200,120,620,'rgba(46,242,196,.55)'],[1080,160,560,'rgba(139,92,246,.6)'],[620,760,700,'rgba(30,107,255,.45)'],[1150,640,380,'rgba(46,242,196,.3)']].forEach(([x,y,r,cor])=>{
+      const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,cor);gr.addColorStop(1,'transparent');g.fillStyle=gr;g.fillRect(0,0,W,H)});
+    g.strokeStyle='rgba(255,255,255,.05)';g.lineWidth=1;
+    for(let x=0;x<W;x+=64){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}
+    for(let y=0;y<H;y+=64){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+  }
+  if(id==='estudio'){
+    const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#141026');gr.addColorStop(1,'#07090f');g.fillStyle=gr;g.fillRect(0,0,W,H);
+    for(let fila=0;fila<4;fila++)for(let col=0;col<9;col++){   /* espuma acústica */
+      const x=40+col*136,y=40+fila*120;g.fillStyle=(fila+col)%2?'#1b1733':'#211b3d';g.beginPath();g.roundRect(x,y,124,108,10);g.fill();
+      g.fillStyle='rgba(255,255,255,.03)';for(let k=0;k<4;k++){g.fillRect(x+8,y+12+k*24,108,8)}}
+    const luz=g.createRadialGradient(180,520,0,180,520,520);luz.addColorStop(0,'rgba(255,170,90,.35)');luz.addColorStop(1,'transparent');g.fillStyle=luz;g.fillRect(0,0,W,H);
+    const luz2=g.createRadialGradient(1120,600,0,1120,600,420);luz2.addColorStop(0,'rgba(139,92,246,.35)');luz2.addColorStop(1,'transparent');g.fillStyle=luz2;g.fillRect(0,0,W,H);
+    g.save();g.shadowColor='#FF4D6D';g.shadowBlur=40;g.strokeStyle='#FF4D6D';g.lineWidth=6;g.beginPath();g.roundRect(920,70,300,110,24);g.stroke();
+    g.fillStyle='#FFD1DA';g.font='800 64px Segoe UI, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('NO AR',1070,128);g.restore();
+    g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,H-90,W,90);
+  }
+  if(id==='cidade'){
+    const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0a1330');gr.addColorStop(.7,'#24124a');gr.addColorStop(1,'#3a1640');g.fillStyle=gr;g.fillRect(0,0,W,H);
+    g.fillStyle='rgba(255,240,220,.9)';g.shadowColor='#fff';g.shadowBlur=30;g.beginPath();g.arc(1040,120,46,0,7);g.fill();g.shadowBlur=0;
+    const r=semente(7);
+    [[.55,'#120c26',.75],[.42,'#0b0818',1]].forEach(([alt,cor,luzes])=>{
+      let x=-20;while(x<W){const w=50+r()*110,h=H*alt*(.45+r()*.75);g.fillStyle=cor;g.fillRect(x,H-h,w,h);
+        for(let wy=H-h+14;wy<H-12;wy+=22)for(let wx=x+10;wx<x+w-12;wx+=18)if(r()<.32*luzes){g.fillStyle=r()<.8?'rgba(255,210,120,.85)':'rgba(46,242,196,.8)';g.fillRect(wx,wy,8,11)}
+        x+=w+4}
+    });
+    const bruma=g.createLinearGradient(0,H*.6,0,H);bruma.addColorStop(0,'transparent');bruma.addColorStop(1,'rgba(139,92,246,.25)');g.fillStyle=bruma;g.fillRect(0,0,W,H);
+    /* deixa levemente desfocado, como uma lente de verdade */
+    const d=novoCanvas(W,H),dg=d.getContext('2d');dg.filter='blur(3px)';dg.drawImage(c,0,0);return fx.cache[id]=d;
+  }
+  return fx.cache[id]=c;
+}
+
+function miniatura(id){
+  if(id==='imagem')return fx.imagem?fx.imagem.src:'';
+  if(!['aurora','estudio','cidade'].includes(id))return '';
+  const m=novoCanvas(192,108);m.getContext('2d').drawImage(gerarFundo(id),0,0,192,108);return m.toDataURL('image/jpeg',.8);
+}
+function montarOpcoes(){
+  const caixa=$('#opcoesFundo');caixa.innerHTML='';
+  FUNDOS.forEach(f=>{
+    const b=document.createElement('button');b.className='pf-op'+(f.desfoque?' desfoque'+(f.desfoque>15?' forte':''):'')+(fx.modo===f.id?' ativa':'');
+    b.dataset.fundo=f.id;b.title=f.nome;
+    const mini=miniatura(f.id);if(mini)b.style.backgroundImage=`url(${mini})`;
+    b.innerHTML=(f.ico&&!mini?icone(f.ico):'')+`<span>${f.nome}</span>`;
+    b.onclick=()=>aplicarFundo(f.id,f.id==='imagem');
+    caixa.appendChild(b);
+  });
+}
+function dicaFundo(t,carregando){const d=$('#dicaFundo');d.textContent=t;d.classList.toggle('carregando',!!carregando)}
+
+async function carregarSegmentador(){
+  if(fx.seg)return fx.seg;
+  if(!fx.carregando)fx.carregando=(async()=>{
+    const v=await import(MP+'/vision_bundle.mjs');
+    const arquivos=await v.FilesetResolver.forVisionTasks(MP+'/wasm');
+    const op=d=>({baseOptions:{modelAssetPath:MODELO,delegate:d},runningMode:'VIDEO',outputCategoryMask:false,outputConfidenceMasks:true});
+    try{fx.seg=await v.ImageSegmenter.createFromOptions(arquivos,op('GPU'))}
+    catch(e){fx.seg=await v.ImageSegmenter.createFromOptions(arquivos,op('CPU'))}
+    return fx.seg;
+  })().catch(e=>{fx.carregando=null;throw e});
+  return fx.carregando;
+}
+
+async function aplicarFundo(modo,escolherImagem){
+  if(st.sintetico&&modo!=='nenhum')return avisar('Para mudar o fundo é preciso ter uma câmera ligada.','erro');
+  if(modo==='imagem'&&(escolherImagem||!fx.imagem)){$('#arquivoFundo').click();return}
+  fx.modo=modo;localStorage.setItem('nalinha.fundo',modo==='imagem'?'nenhum':modo);montarOpcoes();
+  if(modo==='nenhum'){pararFundo();dicaFundo('Sem efeito: a câmera aparece normal.');return}
+  fx.bg=modo==='imagem'?fx.imagem:FUNDOS.find(f=>f.id===modo).desfoque?null:gerarFundo(modo);
+  if(fx.trilha){dicaFundo('Fundo trocado.');return}
+  dicaFundo('Carregando o recorte de fundo… na primeira vez leva alguns segundos.',true);
+  try{await carregarSegmentador()}
+  catch(e){console.warn(e);fx.modo='nenhum';montarOpcoes();dicaFundo('Não foi possível carregar o efeito. Verifique a internet e tente de novo.');return avisar('Não deu para carregar o efeito de fundo.','erro')}
+  if(fx.modo==='nenhum'||fx.trilha)return;
+  iniciarFundo();dicaFundo('Pronto! Quem está na chamada já vê o fundo novo.');
+}
+
+function iniciarFundo(){
+  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.srcObject=new MediaStream([st.camTrack]);v.play().catch(()=>{});
+  const S=novoCanvas(256,144),sg=S.getContext('2d',{willReadFrequently:true});  /* imagem pequena para o recorte */
+  const M=novoCanvas(256,144),mg=M.getContext('2d');                               /* máscara da pessoa */
+  const P=novoCanvas(1280,720),pg=P.getContext('2d');                              /* só a pessoa */
+  const O=novoCanvas(1280,720),og=O.getContext('2d');                              /* resultado */
+  let dados=null,ultimo=0;
+  function quadro(){
+    if(v.readyState<2||!v.videoWidth)return;
+    const W=v.videoWidth>1280?1280:v.videoWidth,H=Math.round(W*v.videoHeight/v.videoWidth);
+    if(O.width!==W||O.height!==H){O.width=P.width=W;O.height=P.height=H;S.height=M.height=Math.round(256*H/W)}
+    sg.drawImage(v,0,0,S.width,S.height);
+    let ts=performance.now();if(ts<=ultimo)ts=ultimo+1;ultimo=ts;
+    const r=fx.seg.segmentForVideo(S,ts);
+    const mascaras=r.confidenceMasks||[];const m=mascaras[mascaras.length-1];
+    if(m){
+      const f=m.getAsFloat32Array();
+      if(!dados||dados.width!==m.width||dados.height!==m.height){M.width=m.width;M.height=m.height;dados=mg.createImageData(m.width,m.height)}
+      for(let i=0,j=3;i<f.length;i++,j+=4)dados.data[j]=f[i]*255;
+      mg.putImageData(dados,0,0);
+    }
+    if(r.close)r.close();
+    const opc=FUNDOS.find(x=>x.id===fx.modo)||{};
+    if(opc.desfoque){og.filter=`blur(${opc.desfoque}px)`;og.drawImage(v,-40,-40,W+80,H+80);og.filter='none'}
+    else if(fx.bg)desenharCobrindo(og,fx.bg,W,H);
+    pg.globalCompositeOperation='copy';pg.drawImage(v,0,0,W,H);
+    pg.globalCompositeOperation='destination-in';pg.filter='blur(3px)';pg.drawImage(M,0,0,W,H);pg.filter='none';
+    pg.globalCompositeOperation='source-over';
+    og.drawImage(P,0,0);
+  }
+  /* relógio num Worker: continua rodando mesmo se a aba ficar em segundo plano */
+  const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),33)'],{type:'text/javascript'})));
+  let ocupado=false;
+  w.onmessage=()=>{if(ocupado)return;ocupado=true;try{quadro()}catch(e){console.warn(e)}ocupado=false};
+  fx.timer=w;fx.video=v;
+  fx.trilha=O.captureStream(30).getVideoTracks()[0];fx.trilha.enabled=st.cam;
+  trocarTrilhaVideo(fx.trilha);
+}
+function pararFundo(){
+  if(!fx.trilha)return;
+  fx.timer.terminate();fx.timer=null;fx.video.srcObject=null;
+  const t=fx.trilha;fx.trilha=null;trocarTrilhaVideo(st.camTrack);t.stop();
+}
+function trocarTrilhaVideo(nova){
+  const velha=st.local.getVideoTracks()[0];
+  if(velha!==nova){st.local.removeTrack(velha);st.local.addTrack(nova)}
+  $('#videoPrevia').srcObject=st.local;
+  if(!st.tela){$('#videoLocal').srcObject=st.local;trocarVideo(nova)}
+}
+
+function abrirFundos(){montarOpcoes();$('#painelFundo').classList.toggle('oculto');
+  if(st.sintetico)dicaFundo('Nenhuma câmera encontrada. Ligue uma câmera para usar os fundos.')}
+$('#btnFundo').onclick=abrirFundos;$('#btnFundoPrevia').onclick=abrirFundos;
+$('#fecharFundo').onclick=()=>$('#painelFundo').classList.add('oculto');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#painelFundo').classList.add('oculto')});
+$('#arquivoFundo').onchange=e=>{
+  const arq=e.target.files[0];e.target.value='';if(!arq)return;
+  const leitor=new FileReader();leitor.onload=()=>{const img=new Image();img.onload=()=>{fx.imagem=img;aplicarFundo('imagem')};img.src=leitor.result};leitor.readAsDataURL(arq);
+};
 
 /* ================= GRAVAÇÃO ================= */
 function cobrir(g,v,x,y,w,h,espelhar){
@@ -856,7 +1108,7 @@ $('#btnBaixarNotas').onclick=()=>{
 /* ================= INÍCIO ================= */
 $('#nome').value=localStorage.getItem('nalinha.nome')||'';
 if(/^#[A-Z0-9]{6}$/i.test(location.hash))$('#codigo').value=location.hash.slice(1).toUpperCase();
-iniciarMidia();
+iniciarMidia().then(()=>{const f=localStorage.getItem('nalinha.fundo');if(f&&f!=='nenhum'&&!st.sintetico)aplicarFundo(f)});
 window.addEventListener('beforeunload',()=>enviar({t:st.anfitriao?'fim':'tchau'}));
 </script>
 </body>
